@@ -18,16 +18,20 @@ SolidCraft ships its own skills: `solidcraft-modeling`, `solidcraft-editing`, `s
 Work the numbers out before the first call. Then build in stages and check each stage with `measure`.
 A command that succeeds is not a feature that exists: a cut that misses still reports success.
 
+`reference.md` is this skill's index: the headless/bridged tool map, the five invariants and the page
+each job reads. Read it once before the first call; then only the topic page you need.
+
 ## Before the first call
 1. `python3 scripts/preflight.py` — cli version, command registry, a smoke build, and whether the app is installed.
 2. In SolidCraft's own chat or any MCP client, call `skill_reference {"skill":"solidcraft-modeling"}`
-   (or `solidcraft-sheetmetal` / `solidcraft-mechanisms`). Elsewhere read this repo's `reference/`.
+   (or `solidcraft-sheetmetal` / `solidcraft-mechanisms`). Elsewhere read this repo's `reference.md`,
+   then the topic page it points to.
 3. `inspect_design {"measure":false,"sketches":false}`. The server's instructions say
    `Backend: connected to the SolidCraft app` when it drives the open app, `Backend: headless` otherwise.
    With timeline features, ask before `new_design` or `open`, which discard unsaved work.
 4. Write the plan: parameters with their allowed ranges, placement centred on the origin, every feature,
    the world point of every edge or face pick, and the expected volume and bounding box.
-5. Pick the reference below and read it before building.
+5. Pick the topic page from `reference.md` and read it before building.
 
 ## Which reference to read
 
@@ -65,8 +69,10 @@ A command that succeeds is not a feature that exists: a cut that misses still re
   arcs), 0.05 mm on the bounding box, logical `faces` for the face count.
 - `inspect_design {"measure":false,"sketches":false}` for each feature's `error` and `warning`.
   A `Boolean retry: ...` warning can leave wrong geometry with no error: check that state's volume.
-- `set_parameter` (or `check_parameters {"set": {...}}`) then measure again: errors empty, centre of mass
-  and box move by the amount you computed, every sketch still at dof 0.
+- Change one parameter and measure again: errors empty, centre of mass and box move by the amount you
+  computed, every sketch still at dof 0. The tool differs by backend: `set_parameter` when bridged,
+  `call_command {"id":"parameters.change", ...}` headless, `run ... --param L=120mm` on a script you do
+  not want to keep. `check_parameters` (bridged only) tries values and puts the design back.
 - Positions a volume cannot see: `snapshot --view top` against a known size, or
   `body_topology {"faces":"cylinders"}` for each round hole's `radius`, `origin` and `extent`.
 - `python3 scripts/run.py build.json --strict` fails on a failed step, a feature warning, or a sketch dof.
@@ -76,8 +82,10 @@ A command that succeeds is not a feature that exists: a cut that misses still re
 ## Finish
 `file.export {path}` writes `.step` for CAD, `.3mf`/`.stl` for printing, `.urdf` for a robot.
 For print output mark each body's print face (`body.print_face`) and export with
-`lay_on_print_faces:true`; check the export's `print_faces` list. For a drawing, read `drawing.check`
-before delivery: empty title-block fields and dimensions off the paper are failures.
+`lay_on_print_faces:true` — the MCP `export` **tool** does not pass that option, so send the command
+itself (`call_command {"id":"file.export","params":{...}}` headless, `execute` bridged). Check the
+export's `print_faces` list. For a drawing, read `drawing.check` before delivery: empty title-block
+fields and dimensions off the paper are failures.
 
 ## Red flags
 

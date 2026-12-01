@@ -52,10 +52,43 @@ def main() -> int:
         if "parts" not in exp and not exp.get("bodies"):
             problems.append(f"{ex.name}/expected.json: no bodies")
 
-    text = (ROOT / "SKILL.md").read_text() + (ROOT / "README.md").read_text()
+    skill_md = ROOT / "SKILL.md"
+    front = re.match(r"^---\n(.*?)\n---\n", skill_md.read_text(), re.S)
+    if not front:
+        problems.append("SKILL.md: no YAML frontmatter")
+    else:
+        keys = set(re.findall(r"^([a-z_]+):", front.group(1), re.M))
+        extra = keys - {"name", "description"}
+        if extra:
+            problems.append(f"SKILL.md: frontmatter keys beyond name/description: {sorted(extra)}")
+        m = re.search(r'^name:\s*(\S+)', front.group(1), re.M)
+        # The repo folder carries a -skill suffix; install.py links it as `name`.
+        allowed = {ROOT.name, ROOT.name.removesuffix("-skill")}
+        if not m or m.group(1) not in allowed:
+            problems.append(f"SKILL.md: name {m.group(1) if m else None!r} not in {sorted(allowed)}")
+        m = re.search(r"^description:\s*(.+)$", front.group(1), re.M)
+        if not m or not m.group(1).startswith("Use when"):
+            problems.append("SKILL.md: description must start with 'Use when'")
+        elif len(m.group(1)) > 1024:
+            problems.append("SKILL.md: description over 1024 chars")
+
+    index = ROOT / "reference.md"
+    if not index.exists():
+        problems.append("missing reference.md (the default doc of a SolidCraft skill)")
+
+    text = "".join(
+        (ROOT / n).read_text() for n in ("SKILL.md", "README.md", "reference.md")
+        if (ROOT / n).exists()
+    )
     for ref in sorted(set(re.findall(r"reference/[a-z0-9-]+\.md", text))):
         if not (ROOT / ref).exists():
             problems.append(f"missing {ref}")
+
+    if index.exists():
+        listed = set(re.findall(r"reference/([a-z0-9-]+\.md)", index.read_text()))
+        for page in sorted(p.name for p in (ROOT / "reference").glob("*.md")):
+            if page not in listed:
+                problems.append(f"reference/{page}: not listed in reference.md")
 
     for p in (ROOT / "scripts").glob("*.py"):
         try:

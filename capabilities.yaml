@@ -17,7 +17,8 @@ baseline:
 operations:
   - id: params-add_change
     level: verified
-    commands: [parameters.add, parameters.change, set_parameter]
+    commands: [parameters.add, parameters.change]
+    tools: [set_parameter]
     note: 表达式引用参数；改参数后必须 measure 复核
 
   - id: sketch-rectangle_circle_point

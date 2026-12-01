@@ -49,14 +49,17 @@ solidcraft-cli eval design.sc --json-out eval.json
 solidcraft-cli run - --in design.sc --param L=120 --results
 ```
 
-或 MCP `set_parameter {"name":"L","value":"120 mm"}`，然后**重新 measure**：
+或 MCP 改参数——bridged 用 `set_parameter {"name":"L","value":"120 mm"}`，headless 用
+`call_command {"id":"parameters.change","params":{"name":"L","expression":"120 mm"}}`
+——然后**重新 measure**：
 
 - `errors` 必须为空；
 - 质心/包围盒的移动量等于手算值；
 - 每张草图仍 dof 0；
 - 每个孔仍在正确位置（圆柱条目的 origin/extent）。
 
-多参数同时变：`inspect.parameter_variants`（MCP `execute`），每个方案都给体积/质量/回归，设计不变。
+多参数同时变：`inspect.parameter_variants`（bridged 用 `execute`，headless 用 `call_command`），
+每个方案都给体积/质量/回归，设计不变；只想一起改现有参数用 `parameters.change {"changes":{…}}`（一次重建，全成或全不成）。
 
 ## 5. 范围扫描（参数走到端点）
 

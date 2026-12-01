@@ -16,12 +16,16 @@ solidcraft-cli mcp setup --client claude-code        # 写客户端配置
 |---|---|---|
 | `find_commands` | `query` 关键词；`limit`；`detail` | 每个匹配 `{id, label, input, types, doc}` |
 | `call_command` | `id` + `params` | 命令自己的回复；先按 schema 校验，错就整条不执行 |
-| `batch` | `commands[]`、`expect`、`report`、`dry_run`、`rollback` | 每步结果 + `expectation` + `report` |
+| `batch` | `commands[]`、`expect`、`report`、`dry_run`、`rollback`、`coalesce_parameters`、`verbose` | 每步结果 + `expectation` + `report` |
 | `measure` | `summary`、`body`、`items`、`within` | 体积/面积/质心/bbox/面数；`summary` 每体约 1 行 |
 | `inspect_design` | `timeline`、`sketches`、`bodies`、`joints` | 参数、时间线错误/告警、草图 dof、体表 |
 | `body_topology` | `body`、`faces:"cylinders"` | 面/边坐标；圆柱合并成 `{radius, origin, axis, extent}` |
 | `skill_reference` | `skill`、`file` | SolidCraft 自带技能文档（命令形状的权威来源）|
 | `pending` | — | 上一条还挂着的请求的结果 |
+
+这 8 个是 headless 就给的核心工具。`execute`、`screenshot`、`set_parameter`、`check_parameters`、
+`undo`、`new_design`、`open`、`save`、`export` 只在 bridged（连到打开的 app）时才有；headless 里
+等价物是 `call_command {"id":…,"params":…}` 加 `solidcraft-cli snapshot`。调错会报"未知工具"。
 
 ## batch 的三种结果（必须分清）
 
@@ -54,6 +58,9 @@ solidcraft-cli mcp setup --client claude-code        # 写客户端配置
 | `body_topology {faces:"cylinders"}` | 几十行 |
 | `measure` 全量 | 约 0.9 KB/体；`summary:true` 更小 |
 | `component.list` 大装配 | 可达 140 KB |
+
+大设计里给 `batch`（bridged 下还有 `execute`）传 `verbose:false`：结果只留改了什么，是省 token 的最快一刀。
+连续改参数用 `batch {"coalesce_parameters":true,…}`：一串 `parameters.change` 只重建一次，整串是一个 undo 步。
 
 ## 当前选择
 

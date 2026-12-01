@@ -41,8 +41,10 @@ python3 scripts/install.py --bot <orca-bot 名>   # 链到本机各 agent 的技
 
 ```
 SKILL.md                  入口：路由表、流程、验证规则
+reference.md              默认文档：headless/bridged 工具面、五条不变量、按任务分工的索引
 capabilities.yaml         能力唯一真源：verified / pilot / reference_only
-reference/               领域参考（建模、孔、钣金、机构、工程图、验证、MCP、报错）
+reference/                领域参考（建模、孔、钣金、机构、工程图、验证、MCP、报错）
+scripts/check_commands.py 对 live 命令注册表校验文档里出现的每个命令 id
 examples/                 8 个从零可重建的示例（build.json 或 <part>.json + expected.json）
 scripts/preflight.py      环境自检
 scripts/run.py            跑脚本并报告失败/告警/自由度/体积
