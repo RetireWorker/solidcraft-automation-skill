@@ -63,7 +63,7 @@ docs/evidence/            验证记录与截图
 | `05-sheet-metal-tray` | 钣金托盘 + 展开 + DXF + 折弯表 | 展开面积 17555.2 mm² |
 | `06-hinge-urdf` | 两个零件 → 组件 → 铰链 → 45° 驱动 → URDF | 关节值 45°，URDF 含 STL |
 | `07-drawing-sheet` | 板件 → 工程图 → PDF/SVG → check | 1 页 PDF，check 可读 |
-| `08-enclosure-fdm` | ESP32 外壳：底盒 + 盖（拓竹打印） | 11359.07 / 4851.87 mm³，全部草图 dof 0 |
+| `08-enclosure-fdm` | ESP32 外壳：底盒 + 盖（拓竹打印） | 11336.51 / 4817.30 mm³，全部草图 dof 0 |
 
 ```bash
 python3 scripts/verify.py --snapshot     # 重建 + 比对 + 输出 docs/evidence/*.png

@@ -243,8 +243,12 @@
     },
     "dimensions": {
      "width": "9.4",
-     "height": "5.2"
-    }
+     "height": "6.4"
+    },
+    "center": [
+     0,
+     8.4
+    ]
    }
   },
   {
@@ -266,7 +270,7 @@
      "p1"
     ],
     "type": "vertical",
-    "value": "4.6"
+    "value": "5.2"
    }
   },
   {

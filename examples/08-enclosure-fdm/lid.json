@@ -1,20 +1,216 @@
-{"commands":[
- {"command":"parameters.add","params":{"name":"bw","expression":"54.4 mm"}},
- {"command":"parameters.add","params":{"name":"bd","expression":"27.9 mm"}},
- {"command":"parameters.add","params":{"name":"clr","expression":"0.5 mm"}},
- {"command":"parameters.add","params":{"name":"wall","expression":"2 mm"}},
- {"command":"parameters.add","params":{"name":"plate_t","expression":"2 mm"}},
- {"command":"parameters.add","params":{"name":"ring_h","expression":"3 mm"}},
- {"command":"parameters.add","params":{"name":"fit","expression":"0.2 mm"}},
- {"command":"parameters.add","params":{"name":"r","expression":"3 mm"}},
- {"command":"sketch.create","params":{"plane":"XY","name":"Plate"}},
- {"command":"sketch.draw.dimensioned","params":{"command":"sketch.rectangle.center","params":{"center":[0,0],"corner":[29.7,16.45]},"dimensions":{"width":"bw + 2*clr + 2*wall","height":"bd + 2*clr + 2*wall"}}},
- {"command":"sketch.finish","params":{}},
- {"command":"solid.extrude","params":{"distance":"plate_t","name":"Plate"}},
- {"command":"solid.fillet","params":{"edges":[[29.7,16.45,1],[-29.7,16.45,1],[29.7,-16.45,1],[-29.7,-16.45,1]],"radius":"r","name":"Corners"}},
- {"command":"sketch.create","params":{"plane":"XY","name":"Ring","offset":"plate_t"}},
- {"command":"sketch.draw.dimensioned","params":{"command":"sketch.rectangle.center","params":{"center":[0,0],"corner":[27.6,14.35]},"dimensions":{"width":"bw + 2*clr - fit","height":"bd + 2*clr - fit"}}},
- {"command":"sketch.draw.dimensioned","params":{"command":"sketch.rectangle.center","params":{"center":[0,0],"corner":[25.6,12.35]},"dimensions":{"width":"bw + 2*clr - fit - 2*wall","height":"bd + 2*clr - fit - 2*wall"}}},
- {"command":"sketch.finish","params":{}},
- {"command":"solid.extrude","params":{"distance":"ring_h","name":"Plug","operation":"join"}}
-]}
+{
+ "commands": [
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "bw",
+    "expression": "54.4 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "bd",
+    "expression": "27.9 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "clr",
+    "expression": "0.5 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "wall",
+    "expression": "2 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "plate_t",
+    "expression": "2 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "ring_h",
+    "expression": "3 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "fit",
+    "expression": "0.4 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "r",
+    "expression": "3 mm"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XY",
+    "name": "Plate"
+   }
+  },
+  {
+   "command": "sketch.draw.dimensioned",
+   "params": {
+    "command": "sketch.rectangle.center",
+    "params": {
+     "center": [
+      0,
+      0
+     ],
+     "corner": [
+      29.7,
+      16.45
+     ]
+    },
+    "dimensions": {
+     "width": "bw + 2*clr + 2*wall",
+     "height": "bd + 2*clr + 2*wall"
+    }
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "distance": "plate_t",
+    "name": "Plate"
+   }
+  },
+  {
+   "command": "solid.fillet",
+   "params": {
+    "edges": [
+     [
+      29.7,
+      16.45,
+      1
+     ],
+     [
+      -29.7,
+      16.45,
+      1
+     ],
+     [
+      29.7,
+      -16.45,
+      1
+     ],
+     [
+      -29.7,
+      -16.45,
+      1
+     ]
+    ],
+    "radius": "r",
+    "name": "Corners"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XY",
+    "name": "Ring",
+    "offset": "plate_t"
+   }
+  },
+  {
+   "command": "sketch.draw.dimensioned",
+   "params": {
+    "command": "sketch.rectangle.center",
+    "params": {
+     "center": [
+      0,
+      0
+     ],
+     "corner": [
+      27.6,
+      14.35
+     ]
+    },
+    "dimensions": {
+     "width": "bw + 2*clr - fit",
+     "height": "bd + 2*clr - fit"
+    }
+   }
+  },
+  {
+   "command": "sketch.draw.dimensioned",
+   "params": {
+    "command": "sketch.rectangle.center",
+    "params": {
+     "center": [
+      0,
+      0
+     ],
+     "corner": [
+      25.6,
+      12.35
+     ]
+    },
+    "dimensions": {
+     "width": "bw + 2*clr - fit - 2*wall",
+     "height": "bd + 2*clr - fit - 2*wall"
+    }
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "distance": "ring_h",
+    "name": "Plug",
+    "operation": "join"
+   }
+  },
+  {
+   "command": "solid.chamfer",
+   "params": {
+    "edges": [
+     [
+      0,
+      14.25,
+      5
+     ],
+     [
+      0,
+      -14.25,
+      5
+     ],
+     [
+      27.5,
+      0,
+      5
+     ],
+     [
+      -27.5,
+      0,
+      5
+     ]
+    ],
+    "distance": "0.6",
+    "name": "PlugLead"
+   }
+  }
+ ]
+}

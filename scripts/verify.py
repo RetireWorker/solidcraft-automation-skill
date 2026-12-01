@@ -157,7 +157,9 @@ def check_files(problems: list[str], work: Path, want: list[dict]) -> None:
                     problems.append(f"file {f['path']}: missing {needle!r}")
 
 
-def check_part(cli: str, ex: Path, work: Path, name: str, want: dict) -> list[str]:
+def check_part(
+    cli: str, ex: Path, work: Path, name: str, want: dict, tol: float = 0.001
+) -> list[str]:
     """Build one command script and compare its measurement with `want`."""
     problems: list[str] = []
     design = work / f"{name}.sc"
@@ -179,7 +181,10 @@ def check_part(cli: str, ex: Path, work: Path, name: str, want: dict) -> list[st
     measurement = evaluate(cli, design)
     if measurement is None:
         return [f"{name}: eval gave no measurement"]
-    check_bodies(problems, measurement.get("bodies") or [], want.get("bodies") or [], 0.002)
+    check_bodies(
+        problems, measurement.get("bodies") or [], want.get("bodies") or [],
+        want.get("tolerance", tol),
+    )
     for s in measurement.get("sketches") or []:
         if s.get("dof"):
             problems.append(f"{name}: sketch {s.get('name')} dof {s['dof']} left")
@@ -196,8 +201,9 @@ def run_example(cli: str, ex: Path, snapshot: bool) -> list[str]:
     design = work / "out.sc"
     if "parts" in expected:
         try:
+            tol = expected.get("tolerance", 0.001)
             for name, want in expected["parts"].items():
-                problems.extend(check_part(cli, ex, work, name, want))
+                problems.extend(check_part(cli, ex, work, name, want, tol))
         finally:
             shutil.rmtree(work, ignore_errors=True)
         return problems
