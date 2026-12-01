@@ -42,8 +42,8 @@ python3 scripts/install.py --bot <orca-bot 名>   # 链到本机各 agent 的技
 ```
 SKILL.md                  入口：路由表、流程、验证规则
 capabilities.yaml         能力唯一真源：verified / pilot / reference_only
-references/               领域参考（建模、孔、钣金、机构、工程图、验证、MCP、报错）
-examples/                 7 个从零可重建的示例（build.json + expected.json）
+reference/               领域参考（建模、孔、钣金、机构、工程图、验证、MCP、报错）
+examples/                 8 个从零可重建的示例（build.json 或 <part>.json + expected.json）
 scripts/preflight.py      环境自检
 scripts/run.py            跑脚本并报告失败/告警/自由度/体积
 scripts/verify.py         重建全部示例并比对预期数字（CI 门禁）
@@ -63,6 +63,7 @@ docs/evidence/            验证记录与截图
 | `05-sheet-metal-tray` | 钣金托盘 + 展开 + DXF + 折弯表 | 展开面积 17555.2 mm² |
 | `06-hinge-urdf` | 两个零件 → 组件 → 铰链 → 45° 驱动 → URDF | 关节值 45°，URDF 含 STL |
 | `07-drawing-sheet` | 板件 → 工程图 → PDF/SVG → check | 1 页 PDF，check 可读 |
+| `08-enclosure-fdm` | ESP32 外壳：底盒 + 盖（拓竹打印） | 11359.07 / 4851.87 mm³，全部草图 dof 0 |
 
 ```bash
 python3 scripts/verify.py --snapshot     # 重建 + 比对 + 输出 docs/evidence/*.png

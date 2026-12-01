@@ -1,0 +1,14 @@
+{
+ "solidcraft": "0.53.0",
+ "tolerance": 0.001,
+ "parts": {
+  "base": {
+   "bodies": [{"name": "Body1", "volume_mm3": 11359.07, "faces": 51,
+               "bbox": {"min": [-29.7, -16.45, 0], "max": [29.7, 16.45, 24]}}]
+  },
+  "lid": {
+   "bodies": [{"name": "Body1", "volume_mm3": 4851.87, "faces": 20,
+               "bbox": {"min": [-29.7, -16.45, 0], "max": [29.7, 16.45, 5]}}]
+  }
+ }
+}

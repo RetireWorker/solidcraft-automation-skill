@@ -157,11 +157,50 @@ def check_files(problems: list[str], work: Path, want: list[dict]) -> None:
                     problems.append(f"file {f['path']}: missing {needle!r}")
 
 
+def check_part(cli: str, ex: Path, work: Path, name: str, want: dict) -> list[str]:
+    """Build one command script and compare its measurement with `want`."""
+    problems: list[str] = []
+    design = work / f"{name}.sc"
+    code, results, text = run_script(
+        cli,
+        ex / f"{name}.json",
+        save=design,
+        cwd=work,
+        extra=["--validation", "each_feature"],
+    )
+    if code != 0 or (isinstance(results, dict) and results.get("error")):
+        err = results.get("error") if isinstance(results, dict) else None
+        detail = (
+            f"step {err.get('step')} ({err.get('command')}): {err.get('error')}"
+            if err
+            else (text[:300] or f"exit {code}")
+        )
+        return [f"{name}: build failed: {detail}"]
+    measurement = evaluate(cli, design)
+    if measurement is None:
+        return [f"{name}: eval gave no measurement"]
+    check_bodies(problems, measurement.get("bodies") or [], want.get("bodies") or [], 0.002)
+    for s in measurement.get("sketches") or []:
+        if s.get("dof"):
+            problems.append(f"{name}: sketch {s.get('name')} dof {s['dof']} left")
+    for f in measurement.get("timeline") or []:
+        if f.get("error"):
+            problems.append(f"{name}: feature {f.get('name')}: {f['error']}")
+    return problems
+
+
 def run_example(cli: str, ex: Path, snapshot: bool) -> list[str]:
     problems: list[str] = []
     expected = json.loads((ex / "expected.json").read_text())
     work = Path(tempfile.mkdtemp(prefix=f"sc-{ex.name}-"))
     design = work / "out.sc"
+    if "parts" in expected:
+        try:
+            for name, want in expected["parts"].items():
+                problems.extend(check_part(cli, ex, work, name, want))
+        finally:
+            shutil.rmtree(work, ignore_errors=True)
+        return problems
     try:
         code, results, text = run_script(
             cli,
@@ -217,7 +256,7 @@ def main() -> int:
 
     cli = find_cli()
     print(f"# {cli_version(cli)}")
-    examples = sorted(p for p in (ROOT / "examples").iterdir() if (p / "build.json").exists())
+    examples = sorted(p for p in (ROOT / "examples").iterdir() if (p / "expected.json").exists())
     if args.only:
         examples = [p for p in examples if args.only in p.name]
     if not examples:

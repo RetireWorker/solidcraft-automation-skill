@@ -51,7 +51,7 @@ id 规则（同一条命令脚本里可以直接用）：
 | `solid.cylinder` | `radius`/`diameter`、`height`、`base`、`axis` | 必须显式给 `operation` |
 | `solid.fillet` / `solid.chamfer` | `edges:[[x,y,z]]` + `radius`/`distance` | 拾取吸附**最近**边；一条拾取吃掉整条相切链 |
 | `solid.shell` | `faces:[[x,y,z]]` 或面名、`thickness` | 放样/扫掠体被拒绝；先圆角后抽壳（例外：被移除面的边、两曲面之间的圆角）|
-| `solid.pattern.*` | `features`、方向、`count` | count 必须整数 1..1000；镜像/阵列特征不能再被阵列 |
+| `solid.pattern.rectangular` / `solid.pattern.circular` | `features`、方向、`count` | count 必须整数 1..1000；镜像/阵列特征不能再被阵列 |
 
 常用顺序：**先外形（拉伸/布尔）→ 外轮廓圆角 → 抽壳 → 孔/槽切除 → 孔口倒角**。
 每个 join 都要在它要保留的开口之前：后 join 会填掉先 cut 的孔。

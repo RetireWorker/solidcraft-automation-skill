@@ -3,7 +3,7 @@
 
 - every JSON file parses;
 - every example has build.json ({"commands":[...]}) and expected.json (bodies);
-- every `references/...md` mentioned in SKILL.md/README.md exists;
+- every `reference/...md` mentioned in SKILL.md/README.md exists;
 - scripts compile;
 - capabilities.yaml has a baseline and every entry a level.
 """
@@ -33,20 +33,27 @@ def main() -> int:
 
     examples = sorted(p for p in (ROOT / "examples").iterdir() if p.is_dir())
     for ex in examples:
-        build = ex / "build.json"
         expected = ex / "expected.json"
-        if not build.exists() or not expected.exists():
-            problems.append(f"{ex.name}: needs build.json and expected.json")
+        if not expected.exists():
+            problems.append(f"{ex.name}: needs expected.json")
             continue
-        data = json.loads(build.read_text())
-        if not isinstance(data.get("commands"), list) or not data["commands"]:
-            problems.append(f"{ex.name}/build.json: no commands array")
         exp = json.loads(expected.read_text())
-        if not exp.get("bodies"):
+        names = list(exp["parts"]) if "parts" in exp else ["build"]
+        if not names:
+            problems.append(f"{ex.name}/expected.json: no parts")
+        for name in names:
+            build = ex / f"{name}.json"
+            if not build.exists():
+                problems.append(f"{ex.name}: missing {name}.json")
+                continue
+            data = json.loads(build.read_text())
+            if not isinstance(data.get("commands"), list) or not data["commands"]:
+                problems.append(f"{ex.name}/{name}.json: no commands array")
+        if "parts" not in exp and not exp.get("bodies"):
             problems.append(f"{ex.name}/expected.json: no bodies")
 
     text = (ROOT / "SKILL.md").read_text() + (ROOT / "README.md").read_text()
-    for ref in sorted(set(re.findall(r"references/[a-z0-9-]+\.md", text))):
+    for ref in sorted(set(re.findall(r"reference/[a-z0-9-]+\.md", text))):
         if not (ROOT / ref).exists():
             problems.append(f"missing {ref}")
 
@@ -71,7 +78,7 @@ def main() -> int:
         for p in problems:
             print(f"FAIL {p}")
         return 1
-    print(f"OK {len(examples)} examples, {len(list((ROOT / 'references').glob('*.md')))} references")
+    print(f"OK {len(examples)} examples, {len(list((ROOT / 'reference').glob('*.md')))} references")
     return 0
 
 

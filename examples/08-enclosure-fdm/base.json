@@ -1,0 +1,578 @@
+{
+ "commands": [
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "bw",
+    "expression": "54.4 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "bd",
+    "expression": "27.9 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "clr",
+    "expression": "0.5 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "wall",
+    "expression": "2 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "floor_t",
+    "expression": "2 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "stand",
+    "expression": "5 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "H",
+    "expression": "24 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "r",
+    "expression": "3 mm"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XY",
+    "name": "Outline"
+   }
+  },
+  {
+   "command": "sketch.draw.dimensioned",
+   "params": {
+    "command": "sketch.rectangle.center",
+    "params": {
+     "center": [
+      0,
+      0
+     ],
+     "corner": [
+      29.7,
+      16.45
+     ]
+    },
+    "dimensions": {
+     "width": "bw + 2*clr + 2*wall",
+     "height": "bd + 2*clr + 2*wall"
+    }
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "distance": "H",
+    "name": "Box"
+   }
+  },
+  {
+   "command": "solid.fillet",
+   "params": {
+    "edges": [
+     [
+      29.7,
+      16.45,
+      12
+     ],
+     [
+      -29.7,
+      16.45,
+      12
+     ],
+     [
+      29.7,
+      -16.45,
+      12
+     ],
+     [
+      -29.7,
+      -16.45,
+      12
+     ]
+    ],
+    "radius": "r",
+    "name": "Corners"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XY",
+    "name": "Cavity",
+    "offset": "floor_t"
+   }
+  },
+  {
+   "command": "sketch.draw.dimensioned",
+   "params": {
+    "command": "sketch.rectangle.center",
+    "params": {
+     "center": [
+      0,
+      0
+     ],
+     "corner": [
+      27.7,
+      14.45
+     ]
+    },
+    "dimensions": {
+     "width": "bw + 2*clr",
+     "height": "bd + 2*clr"
+    }
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "distance": "H",
+    "operation": "cut",
+    "name": "Hollow"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": 4,
+    "height": "stand",
+    "base": [
+     24,
+     10,
+     "floor_t"
+    ],
+    "operation": "join",
+    "name": "Post1"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": 4,
+    "height": "stand",
+    "base": [
+     -24,
+     10,
+     "floor_t"
+    ],
+    "operation": "join",
+    "name": "Post2"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": 4,
+    "height": "stand",
+    "base": [
+     24,
+     -10,
+     "floor_t"
+    ],
+    "operation": "join",
+    "name": "Post3"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": 4,
+    "height": "stand",
+    "base": [
+     -24,
+     -10,
+     "floor_t"
+    ],
+    "operation": "join",
+    "name": "Post4"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "YZ",
+    "name": "Usb",
+    "offset": "-(bw/2 + clr + wall)"
+   }
+  },
+  {
+   "command": "sketch.draw.dimensioned",
+   "params": {
+    "command": "sketch.rectangle.center",
+    "params": {
+     "center": [
+      0,
+      7.2
+     ],
+     "corner": [
+      4.7,
+      -4.6
+     ]
+    },
+    "dimensions": {
+     "width": "9.4",
+     "height": "5.2"
+    }
+   }
+  },
+  {
+   "command": "sketch.dimension",
+   "params": {
+    "entities": [
+     "origin",
+     "p1"
+    ],
+    "type": "horizontal",
+    "value": "4.7"
+   }
+  },
+  {
+   "command": "sketch.dimension",
+   "params": {
+    "entities": [
+     "origin",
+     "p1"
+    ],
+    "type": "vertical",
+    "value": "4.6"
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "distance": "3",
+    "operation": "cut",
+    "name": "UsbCut"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XZ",
+    "name": "SlotsA",
+    "offset": "bd/2 + clr + wall"
+   }
+  },
+  {
+   "command": "sketch.draw.dimensioned",
+   "params": {
+    "command": "sketch.rectangle.center",
+    "params": {
+     "center": [
+      -14,
+      -16
+     ],
+     "corner": [
+      -12.5,
+      -12
+     ]
+    },
+    "dimensions": {
+     "width": "3",
+     "height": "8"
+    }
+   }
+  },
+  {
+   "command": "sketch.draw.dimensioned",
+   "params": {
+    "command": "sketch.rectangle.center",
+    "params": {
+     "center": [
+      0,
+      -16
+     ],
+     "corner": [
+      1.5,
+      -12
+     ]
+    },
+    "dimensions": {
+     "width": "3",
+     "height": "8"
+    }
+   }
+  },
+  {
+   "command": "sketch.draw.dimensioned",
+   "params": {
+    "command": "sketch.rectangle.center",
+    "params": {
+     "center": [
+      14,
+      -16
+     ],
+     "corner": [
+      15.5,
+      -12
+     ]
+    },
+    "dimensions": {
+     "width": "3",
+     "height": "8"
+    }
+   }
+  },
+  {
+   "command": "sketch.dimension",
+   "params": {
+    "entities": [
+     "origin",
+     "p1"
+    ],
+    "type": "horizontal",
+    "value": "15.5"
+   }
+  },
+  {
+   "command": "sketch.dimension",
+   "params": {
+    "entities": [
+     "origin",
+     "p1"
+    ],
+    "type": "vertical",
+    "value": "20"
+   }
+  },
+  {
+   "command": "sketch.dimension",
+   "params": {
+    "entities": [
+     "origin",
+     "p6"
+    ],
+    "type": "horizontal",
+    "value": "1.5"
+   }
+  },
+  {
+   "command": "sketch.dimension",
+   "params": {
+    "entities": [
+     "origin",
+     "p6"
+    ],
+    "type": "vertical",
+    "value": "20"
+   }
+  },
+  {
+   "command": "sketch.dimension",
+   "params": {
+    "entities": [
+     "origin",
+     "p11"
+    ],
+    "type": "horizontal",
+    "value": "12.5"
+   }
+  },
+  {
+   "command": "sketch.dimension",
+   "params": {
+    "entities": [
+     "origin",
+     "p11"
+    ],
+    "type": "vertical",
+    "value": "20"
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "distance": "3",
+    "operation": "cut",
+    "name": "SlotsPlusY",
+    "direction": "negative"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XZ",
+    "name": "SlotsB",
+    "offset": "-(bd/2 + clr + wall)"
+   }
+  },
+  {
+   "command": "sketch.draw.dimensioned",
+   "params": {
+    "command": "sketch.rectangle.center",
+    "params": {
+     "center": [
+      -14,
+      -16
+     ],
+     "corner": [
+      -12.5,
+      -12
+     ]
+    },
+    "dimensions": {
+     "width": "3",
+     "height": "8"
+    }
+   }
+  },
+  {
+   "command": "sketch.draw.dimensioned",
+   "params": {
+    "command": "sketch.rectangle.center",
+    "params": {
+     "center": [
+      0,
+      -16
+     ],
+     "corner": [
+      1.5,
+      -12
+     ]
+    },
+    "dimensions": {
+     "width": "3",
+     "height": "8"
+    }
+   }
+  },
+  {
+   "command": "sketch.draw.dimensioned",
+   "params": {
+    "command": "sketch.rectangle.center",
+    "params": {
+     "center": [
+      14,
+      -16
+     ],
+     "corner": [
+      15.5,
+      -12
+     ]
+    },
+    "dimensions": {
+     "width": "3",
+     "height": "8"
+    }
+   }
+  },
+  {
+   "command": "sketch.dimension",
+   "params": {
+    "entities": [
+     "origin",
+     "p1"
+    ],
+    "type": "horizontal",
+    "value": "15.5"
+   }
+  },
+  {
+   "command": "sketch.dimension",
+   "params": {
+    "entities": [
+     "origin",
+     "p1"
+    ],
+    "type": "vertical",
+    "value": "20"
+   }
+  },
+  {
+   "command": "sketch.dimension",
+   "params": {
+    "entities": [
+     "origin",
+     "p6"
+    ],
+    "type": "horizontal",
+    "value": "1.5"
+   }
+  },
+  {
+   "command": "sketch.dimension",
+   "params": {
+    "entities": [
+     "origin",
+     "p6"
+    ],
+    "type": "vertical",
+    "value": "20"
+   }
+  },
+  {
+   "command": "sketch.dimension",
+   "params": {
+    "entities": [
+     "origin",
+     "p11"
+    ],
+    "type": "horizontal",
+    "value": "12.5"
+   }
+  },
+  {
+   "command": "sketch.dimension",
+   "params": {
+    "entities": [
+     "origin",
+     "p11"
+    ],
+    "type": "vertical",
+    "value": "20"
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "distance": "3",
+    "operation": "cut",
+    "name": "SlotsMinusY"
+   }
+  }
+ ]
+}

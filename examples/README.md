@@ -3,8 +3,10 @@
 每个目录是"一条命令脚本 + 一份预期数字"：
 
 ```
-<name>/build.json      命令脚本，从零重放
-<name>/expected.json   体积/面数/包围盒/关节/展开面积/导出文件
+<name>/build.json      命令脚本，从零重放（单零件）
+<name>/<part>.json     多零件示例：每个零件一个脚本（如 08 的 base.json / lid.json）
+<name>/expected.json   体积/面数/包围盒/关节/展开面积/导出文件；
+                       多零件写成 {"parts": {"base": {...}, "lid": {...}}}
 ```
 
 运行单个：

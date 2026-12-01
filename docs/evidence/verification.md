@@ -8,7 +8,7 @@
 ## 总结果
 
 ```
-$ python3 scripts/verify.py --snapshot
+$ python3 scripts/verify.py
 # solidcraft-cli 0.53.0
 PASS 01-plate-4-counterbore
 PASS 02-bolt-circle-flange
@@ -17,7 +17,8 @@ PASS 04-l-bracket
 PASS 05-sheet-metal-tray
 PASS 06-hinge-urdf
 PASS 07-drawing-sheet
-7/7 examples pass
+PASS 08-enclosure-fdm
+8/8 examples pass
 ```
 
 ## 逐例
@@ -49,7 +50,7 @@ PASS 07-drawing-sheet
 | 面数 | 15 | — |
 | 草图 | `Port` dof 0（XZ 平面 + offset + 两个定位尺寸）| — |
 
-过程中撞到两次真实错误，已写进 `references/errors.md`：
+过程中撞到两次真实错误，已写进 `reference/errors.md`：
 `plane needs x_dir`（对象平面缺方向）与 `that dimension is already determined`（矩形中心已定位后补尺寸）。
 
 ### 04 L 形支架
@@ -93,6 +94,19 @@ PASS 07-drawing-sheet
 
 `outside_sheet` 是 `drawing.dimension.from_model` 带入的尺寸跑出图外，`scripts/draw.py` 会把它打印出来 —— 
 这条发现本身证明了检查链路有效，不是样例数据。
+
+### 08 ESP32 外壳（拓竹 FDM）
+
+| 量 | 底盒 | 盖 |
+|---|---|---|
+| 体积 | 11359.07 mm³ | 4851.87 mm³ |
+| 面数 | 51 | 20 |
+| 包围盒 | 59.4 × 32.9 × 24 | 59.4 × 32.9 × 5 |
+| 草图 dof | 0（外形/腔体/USB/两条槽） | 0（盖板/塞环） |
+
+解析式与实测差 0.000%。过程中撞到两个真实坑，已写入 `reference/enclosure-fdm.md`：
+正偏移平面上的切除方向朝外（只给 warning `the cut removes no material`），以及 `XZ` 草图 y = −Z
+（USB 口写到 z=−7.2 导致切空）。
 
 ## 命令行与工具面
 

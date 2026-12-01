@@ -1,124 +1,96 @@
 ---
 name: solidcraft-automation
-description: "SolidCraft CAD 自动化技能：用命令脚本和 MCP 工具完成参数化零件、孔槽/紧固件、圆角抽壳、钣金展开、装配关节与 URDF、工程图出图和交付复核；能力等级以 capabilities.yaml 为准，verified 之外的路线必须人工复核。"
-metadata:
-  openclaw:
-    homepage: "https://github.com/RetireWorker/solidcraft-automation-skill"
-    os: ["darwin", "linux", "win32"]
-    requires:
-      bins: ["solidcraft-cli"]
+description: Use when building, changing or delivering a SolidCraft design through its MCP server (tools such as batch, measure, inspect_design) or through solidcraft-cli — a part, enclosure or bracket for 3D printing, sheet metal with a flat pattern, an assembly with joints or URDF, or a drawing sheet — or when a SolidCraft session is using many tool calls or tokens and needs a shorter path from numbers to a verified artifact.
 ---
 
-# SolidCraft 自动化技能
+# SolidCraft automation
 
-SolidCraft 是一个参数化 CAD 内核：设计是一串命令（`parameters.add` → `sketch.*` → `solid.*` → `sheet.*`/`joint.*`/`drawing.*`），
-每条命令要么成功，要么带错误文本失败；没有"大概对了"的中间态。这套技能把"用命令建出可交付的零件"固化成流程：
-先算数字，再分批建模，每一步用 `measure` 对照自己算出的体积/包围盒，最后导出并复核。
+## Overview
+SolidCraft ships its own skills: `solidcraft-modeling`, `solidcraft-editing`, `solidcraft-checking`,
+`solidcraft-sheetmetal`, `solidcraft-mechanisms`, `solidcraft-reporting`. Read those through
+`skill_reference` for command shapes. This skill sits on top of them and adds what a repeatable job needs:
 
-本仓库的每条 `verified` 结论都由 `scripts/verify.py` 在真实 `solidcraft-cli 0.53.0` 上重建验证，
-记录在 `docs/evidence/verification.md`。能力等级见 `capabilities.yaml`。
+- command scripts that rebuild a design from scratch (`solidcraft-cli run`), for git and CI;
+- expected numbers per example, so "it built" is replaced by "it measures what I calculated";
+- `run.py` / `verify.py`, which turn sketch dof, feature warnings and volume drift into exit codes;
+- a capability list with a verified date and the exact build it was verified on.
 
-## 快速开始
+Work the numbers out before the first call. Then build in stages and check each stage with `measure`.
+A command that succeeds is not a feature that exists: a cut that misses still reports success.
 
-### 1. 环境自检
+## Before the first call
+1. `python3 scripts/preflight.py` — cli version, command registry, a smoke build, and whether the app is installed.
+2. In SolidCraft's own chat or any MCP client, call `skill_reference {"skill":"solidcraft-modeling"}`
+   (or `solidcraft-sheetmetal` / `solidcraft-mechanisms`). Elsewhere read this repo's `reference/`.
+3. `inspect_design {"measure":false,"sketches":false}`. The server's instructions say
+   `Backend: connected to the SolidCraft app` when it drives the open app, `Backend: headless` otherwise.
+   With timeline features, ask before `new_design` or `open`, which discard unsaved work.
+4. Write the plan: parameters with their allowed ranges, placement centred on the origin, every feature,
+   the world point of every edge or face pick, and the expected volume and bounding box.
+5. Pick the reference below and read it before building.
 
-```bash
-python3 scripts/preflight.py          # cli 版本、命令注册表、冒烟建模、app 是否存在
-python3 scripts/verify.py             # 从零重建全部示例并比对体积/面数/关节/文件
-```
+## Which reference to read
 
-需要 `solidcraft-cli`（随 SolidCraft.app 安装，或在 PATH 上）。要用 MCP 驱动已打开的 app：
-
-```bash
-solidcraft-cli mcp setup --client claude-code   # 或 opencode / cursor / claude-desktop
-solidcraft-cli mcp --headless                    # 无界面常驻，供脚本/CI 使用
-```
-
-### 2. 用脚本建模（可复现、可入 git）
-
-一个脚本就是 `{"commands":[{command, params}, ...]}`。`solidcraft-cli run` 从零重放它：
-
-```bash
-solidcraft-cli run examples/01-plate-4-counterbore/build.json --save plate.sc
-solidcraft-cli eval plate.sc                       # 体积、面数、包围盒、草图自由度、特征告警
-python3 scripts/run.py examples/01-plate-4-counterbore/build.json --strict
-```
-
-`scripts/run.py` 只报告它真正测到的东西：失败的步骤、特征告警、未完全约束的草图、每个体的体积与包围盒。
-
-### 3. 用 MCP 建在用户当前设计里
-
-工具面只有一组核心工具，越大的命令空间越要按关键词过滤：
-
-| 工具 | 用途 | 注意 |
+| Job | Reference | Rebuild it |
 |---|---|---|
-| `find_commands` | 按关键词找命令与参数签名 | 不要无过滤列全量命令（>100 KB） |
-| `call_command` | 执行单条命令 | 参数先按 schema 校验，错就整条不执行 |
-| `batch` | 一串命令，失败整批回滚 | 有 `dry_run`、`expect`、`report` |
-| `measure` | 体积/面积/质心/包围盒/面数 | 每阶段必查 |
-| `inspect_design` | 参数、时间线错误/告警、体、草图 | 大设计加 `timeline:"summary"` |
-| `body_topology` | 面/边坐标，圆柱面半径与轴线 | `faces:"cylinders"` 最省 |
-| `skill_reference` | 读 SolidCraft 自带技能文档 | 命令形状的权威来源 |
+| plate, bracket, flange, shell | `reference/part-modeling.md` | `examples/01` `02` `03` `04` |
+| holes, counterbore, bolt circle, patterns | `reference/holes-fasteners.md` | `examples/01` `02` |
+| enclosure for FDM printing (walls, fits, print faces) | `reference/enclosure-fdm.md` | `examples/08` |
+| sheet metal, flat pattern, bend table, DXF | `reference/sheet-metal.md` | `examples/05` |
+| components, joints, motion, URDF | `reference/mechanisms.md` | `examples/06` |
+| drawing sheets, dimensions, PDF/SVG/DXF | `reference/drawings.md` | `examples/07` |
+| STEP/STL/3MF export, print orientation | `reference/export-print.md` | `examples/07` |
+| how to prove a number | `reference/verification.md` | `scripts/verify.py` |
+| MCP tool contracts, batch results, reply cost | `reference/mcp-entry.md` | — |
+| error text → fix | `reference/errors.md` | — |
+| CLI, version, headless vs bridged | `reference/troubleshooting.md` | — |
 
-细节见 `references/mcp-entry.md`（batch 三种结果、expect、回复大小）。
+## Build
+- **Scripts first.** A script is `{"commands":[{command, params}, ...]}`.
+  `solidcraft-cli run script.json --save part.sc` rebuilds it from nothing; an MCP `batch` takes the same list.
+- **One stage per batch:** (1) parameters, sketch, dimensions, finish, first feature;
+  (2) fillets and shell; (3) holes, cuts, patterns. A batch is all-or-nothing on failure.
+- **Ids are predictable** inside one script (`l1`, `c1`, `p1`; `sketch.rectangle.center` makes `p1..p5`),
+  so later steps in the same batch can use them. Read `created` rather than counting when a constraint
+  adds a construction line.
+- **Positions that must follow a parameter** come from sketch dimensions to `"origin"` with expressions,
+  or expression fields such as `"w/2 - wall - 6"`. A plain number never follows.
+- **Picks are world points in plain numbers.** An edge pick snaps to the nearest edge and is refused
+  beyond 5% of the body's size; a face is a point on it or its name from `body_topology`.
+- **Sketch dof must reach 0.** A sketch with dof left can solve to a different shape after a parameter
+  change without an error.
 
-## 核心工作流
+## Verify
+- `measure {}` per stage against numbers you computed; tolerance 0.1% on volume (0.1% on long shallow
+  arcs), 0.05 mm on the bounding box, logical `faces` for the face count.
+- `inspect_design {"measure":false,"sketches":false}` for each feature's `error` and `warning`.
+  A `Boolean retry: ...` warning can leave wrong geometry with no error: check that state's volume.
+- `set_parameter` (or `check_parameters {"set": {...}}`) then measure again: errors empty, centre of mass
+  and box move by the amount you computed, every sketch still at dof 0.
+- Positions a volume cannot see: `snapshot --view top` against a known size, or
+  `body_topology {"faces":"cylinders"}` for each round hole's `radius`, `origin` and `extent`.
+- `python3 scripts/run.py build.json --strict` fails on a failed step, a feature warning, or a sketch dof.
+- `python3 scripts/verify.py` rebuilds every example in a temp directory and compares it with its expected
+  numbers. Run it after a SolidCraft upgrade; `python3 scripts/check_commands.py` catches renamed commands.
 
-| 需求 | 看这里 | 示例 |
-|---|---|---|
-| 参数化板件、支架、法兰 | `references/part-modeling.md` | `examples/01` `02` `04` |
-| 孔、沉孔、沉头孔、螺栓圆周 | `references/holes-fasteners.md` | `examples/01` `02` |
-| 圆角、抽壳 | `references/part-modeling.md` | `examples/01` `03` |
-| 钣金件、展开图、折弯表、DXF | `references/sheet-metal.md` | `examples/05` |
-| 装配、关节、运动、URDF | `references/mechanisms.md` | `examples/06` |
-| 工程图、标注、PDF/SVG/DXF | `references/drawings.md` | `examples/07` |
-| 验证数字、参数扫描、回归 | `references/verification.md` | `scripts/verify.py` |
-| 导出 STEP/STL/3MF、3D 打印摆正 | `references/export-print.md` | `examples/07` |
-| 报错文本 → 修法 | `references/errors.md` | — |
-| 环境/CLI/版本问题 | `references/troubleshooting.md` | — |
+## Finish
+`file.export {path}` writes `.step` for CAD, `.3mf`/`.stl` for printing, `.urdf` for a robot.
+For print output mark each body's print face (`body.print_face`) and export with
+`lay_on_print_faces:true`; check the export's `print_faces` list. For a drawing, read `drawing.check`
+before delivery: empty title-block fields and dimensions off the paper are failures.
 
-## 建模流程（每个零件都这样走）
+## Red flags
 
-1. **先把数字算出来。** 参数、放置（尽量居中在原点）、每个特征、每个边/面拾取点的世界坐标、预期体积与包围盒。
-2. **分阶段建。** 一批一个阶段：参数+草图+首特征 → 圆角/抽壳 → 孔/切除/阵列。每阶段后 `measure`，和手算值比。
-3. **拾取用坐标，不用序号。** 边/面拾取是最近匹配；远处拾取会被拒绝（超过体尺寸 5%）。
-   需要跟随参数的位置一律写成表达式或草图尺寸，不要写死数字。
-4. **每张草图 dof 0。** 留自由度的草图改参数后可能翻转，且不会报错；`run.py --strict` 与 `verify.py` 都会拦。
-5. **交付前导出并回读。** STEP 回读比体积与面数；工程图 `drawing.check`；3D 打印先 `body.print_face` 再 `lay_on_print_faces`。
+| Thought | Do instead |
+|---|---|
+| "List all commands first" | `find_commands {"query":"hole"}`; the unfiltered catalog is over 100 KB |
+| "It reported ok, so it worked" | `measure` against the number you computed |
+| "The part is symmetric, the COM check is enough" | take a top view or read the cylinder list |
+| "I'll keep the sketch loose, it still builds" | dimension it to dof 0; a parameter change may flip it |
+| "The batch failed, resend the whole thing" | fix `failed.index` only; with `failing` and no `failed`, do not resend at all |
+| "It fits, the numbers say so" | check the fits against the printer: 0.2–0.4 mm clearance, 2 mm walls (`reference/enclosure-fdm.md`) |
 
-## 命令形状速查
-
-长度单位 mm，可写 `"16 in"`；角度写 `"30 deg"`；任何数值字段都可以是引用参数的表达式（`"w/2 - wall - 6"`）。
-
-```json
-{"command":"parameters.add","params":{"name":"L","expression":"80 mm"}}
-{"command":"sketch.create","params":{"plane":"XY","name":"PlateSketch"}}
-{"command":"sketch.draw.dimensioned","params":{"command":"sketch.rectangle.center","params":{"center":[0,0],"corner":[40,25]},"dimensions":{"width":"L","height":"W"}}}
-{"command":"sketch.finish","params":{}}
-{"command":"solid.extrude","params":{"distance":"T","name":"Plate"}}
-{"command":"solid.fillet","params":{"edges":[[40,25,3]],"radius":5,"name":"Corners"}}
-{"command":"solid.hole","params":{"position":["32","17","T"],"diameter":3.4,"type":"counterbore","cb_diameter":6.5,"cb_depth":3.3}}
-{"command":"solid.pattern.rectangular","params":{"features":["Hole"],"dir1":[-1,0,0],"count1":2,"spacing1":"L - 2*inset","dir2":[0,-1,0],"count2":2,"spacing2":"W - 2*inset"}}
-```
-
-草图平面的坐标约定（写错就会镜像或切反）：
-
-| `plane` | 草图 x | 草图 y | 法向（+distance） |
-|---|---|---|---|
-| `XY` | +X | +Y | +Z |
-| `XZ` | +X | −Z | +Y |
-| `YZ` | +Y | +Z | +X |
-
-## 验证规则（不可省）
-
-- **体积对齐**手算值，容差 0.1%；面数对齐逻辑值。
-- **"成功"不等于"切到了"**：切除没碰到材料也返回成功。体积没变就是没切到。
-- **布尔重试告警**（`Boolean retry: ...`）可能留下错误几何而不报错；此时必须验证体积，
-  或换"环形轮廓一次拉伸"的建模方式。
-- **对称件质心不动**：阵列/镜像后要看俯视截图，或用 `body_topology {"faces":"cylinders"}` 查圆柱孔的位置与轴向范围。
-- **参数测试**：`set_parameter` 后必须 `measure` 复测，质心/包围盒按手算移动量核对。
-
-## 能力边界
-
-`capabilities.yaml` 是唯一真源：`verified` 是本轮实跑过的，`pilot` 是命令存在但未验证、
-交付前必须人工复核的，`reference_only` 不能无人值守。不要把 `pilot` 当已支持。
+## Capability levels
+`capabilities.yaml` is the only source of truth. `verified` means this repo rebuilt it and asserted the
+numbers on the recorded SolidCraft build. `pilot` means the commands exist but this repo has not proven the
+route: demonstrate it, then have an engineer review it. Never deliver `reference_only` unattended.
