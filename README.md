@@ -22,7 +22,12 @@ CAD 自动化的失败通常不是"命令报错"，而是"命令成功但几何�
 git clone https://github.com/RetireWorker/solidcraft-automation-skill.git
 cd solidcraft-automation-skill
 python3 scripts/preflight.py     # 自检：cli 版本、命令注册表、冒烟建模
+python3 scripts/install.py --bot <orca-bot 名>   # 链到本机各 agent 的技能目录
 ```
+
+`install.py` 建的是指向本仓库的符号链接（`~/.agents/skills`、`~/.config/magpie/library/skills`、
+`~/.claude/skills`、`~/.codebuddy/skills`，可选 Orca bot 的 `skills/` 与 `.agents/skills/`），
+所以 `git pull` 后所有 agent 同时更新；已存在的真实目录不会被覆盖。
 
 技能目录可放在任意位置；要让 agent 自动发现，放到对应 harness 的技能目录：
 
@@ -43,6 +48,7 @@ scripts/preflight.py      环境自检
 scripts/run.py            跑脚本并报告失败/告警/自由度/体积
 scripts/verify.py         重建全部示例并比对预期数字（CI 门禁）
 scripts/draw.py           建图/带入模型尺寸/导出 PDF·SVG·DXF/出图检查
+scripts/install.py        链入本机各 agent 技能目录（可 --uninstall）
 docs/evidence/            验证记录与截图
 ```
 
