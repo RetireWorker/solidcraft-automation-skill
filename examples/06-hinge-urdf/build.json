@@ -1,0 +1,93 @@
+{
+ "commands": [
+  {
+   "command": "solid.box",
+   "params": {
+    "length": 100,
+    "width": 60,
+    "height": 8,
+    "center": [
+     0,
+     0,
+     4
+    ],
+    "body_name": "Frame"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": 100,
+    "width": 60,
+    "height": 6,
+    "center": [
+     0,
+     0,
+     11
+    ],
+    "body_name": "Lid"
+   }
+  },
+  {
+   "command": "component.from_bodies",
+   "params": {
+    "bodies": [
+     "Frame",
+     "Lid"
+    ]
+   }
+  },
+  {
+   "command": "joint.create",
+   "params": {
+    "type": "revolute",
+    "name": "Hinge",
+    "a": {
+     "occurrence": "Frame:1",
+     "point": [
+      0,
+      -30,
+      8
+     ],
+     "z": [
+      1,
+      0,
+      0
+     ]
+    },
+    "b": {
+     "occurrence": "Lid:1",
+     "point": [
+      0,
+      -30,
+      8
+     ],
+     "z": [
+      1,
+      0,
+      0
+     ]
+    },
+    "limits": [
+     [
+      0,
+      120
+     ]
+    ]
+   }
+  },
+  {
+   "command": "joint.drive",
+   "params": {
+    "joint": "Hinge",
+    "value": 45
+   }
+  },
+  {
+   "command": "file.export",
+   "params": {
+    "path": "hinge.urdf"
+   }
+  }
+ ]
+}

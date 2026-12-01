@@ -1,0 +1,23 @@
+{
+ "solidcraft": "0.53.0",
+ "tolerance": 0.001,
+ "bodies": [
+  {
+   "name": "Shell_blank",
+   "volume_mm3": 59062.5,
+   "faces": 15,
+   "bbox": {
+    "min": [
+     -60,
+     -40,
+     0
+    ],
+    "max": [
+     60,
+     40,
+     40
+    ]
+   }
+  }
+ ]
+}

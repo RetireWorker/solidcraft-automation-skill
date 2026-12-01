@@ -1,0 +1,23 @@
+{
+ "solidcraft": "0.53.0",
+ "tolerance": 0.001,
+ "bodies": [
+  {
+   "name": "Body1",
+   "volume_mm3": 81005.97,
+   "faces": 10,
+   "bbox": {
+    "min": [
+     -60,
+     -60,
+     0
+    ],
+    "max": [
+     60,
+     60,
+     10
+    ]
+   }
+  }
+ ]
+}

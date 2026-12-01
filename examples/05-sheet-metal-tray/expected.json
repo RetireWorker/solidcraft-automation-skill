@@ -1,0 +1,29 @@
+{
+ "solidcraft": "0.53.0",
+ "tolerance": 0.001,
+ "bodies": [
+  {
+   "name": "Body1",
+   "volume_mm3": 35249.1,
+   "faces": 46,
+   "bbox": {
+    "min": [
+     -60,
+     -40,
+     0
+    ],
+    "max": [
+     60,
+     40,
+     25
+    ]
+   }
+  }
+ ],
+ "sheet": {
+  "body": "Body1",
+  "flat_area_mm2": 17555.2,
+  "thickness_mm": 2.0,
+  "tolerance": 0.01
+ }
+}

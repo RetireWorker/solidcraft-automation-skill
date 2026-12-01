@@ -1,0 +1,42 @@
+{
+ "solidcraft": "0.53.0",
+ "tolerance": 0.001,
+ "bodies": [
+  {
+   "name": "Plate",
+   "volume_mm3": 72891.81,
+   "faces": 18,
+   "bbox": {
+    "min": [
+     -60,
+     -40,
+     0
+    ],
+    "max": [
+     60,
+     40,
+     8
+    ]
+   }
+  }
+ ],
+ "files": [
+  {
+   "path": "cover.pdf",
+   "min_bytes": 10000,
+   "pdf_pages": 1
+  },
+  {
+   "path": "cover.svg",
+   "min_bytes": 10000,
+   "contains": [
+    "<svg",
+    "mm"
+   ]
+  },
+  {
+   "path": "cover.sc",
+   "min_bytes": 5000
+  }
+ ]
+}

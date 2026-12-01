@@ -1,0 +1,104 @@
+{
+ "commands": [
+  {
+   "command": "sheet.manage_rules",
+   "params": {
+    "name": "AL2",
+    "thickness": "2 mm",
+    "k_factor": 0.44,
+    "bend_radius": "2 mm",
+    "active": true
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "W",
+    "expression": "120 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "D",
+    "expression": "80 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "H",
+    "expression": "25 mm"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XY",
+    "name": "Base"
+   }
+  },
+  {
+   "command": "sketch.draw.dimensioned",
+   "params": {
+    "command": "sketch.rectangle.center",
+    "params": {
+     "center": [
+      0,
+      0
+     ],
+     "corner": [
+      60,
+      40
+     ]
+    },
+    "dimensions": {
+     "width": "W",
+     "height": "D"
+    }
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "sheet.flange",
+   "params": {
+    "sketch": "Base",
+    "name": "Tray"
+   }
+  },
+  {
+   "command": "sheet.flange",
+   "params": {
+    "type": "edge",
+    "edges": [
+     [
+      60,
+      0,
+      2
+     ],
+     [
+      -60,
+      0,
+      2
+     ],
+     [
+      0,
+      40,
+      2
+     ],
+     [
+      0,
+      -40,
+      2
+     ]
+    ],
+    "angle": "90 deg",
+    "height": "H",
+    "name": "Walls"
+   }
+  }
+ ]
+}

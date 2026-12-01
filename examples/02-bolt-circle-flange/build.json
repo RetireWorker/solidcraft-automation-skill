@@ -1,0 +1,15 @@
+{"commands":[
+ {"command":"parameters.add","params":{"name":"od","expression":"120 mm"}},
+ {"command":"parameters.add","params":{"name":"bore","expression":"60 mm"}},
+ {"command":"parameters.add","params":{"name":"t","expression":"10 mm"}},
+ {"command":"parameters.add","params":{"name":"bcd","expression":"95 mm"}},
+ {"command":"parameters.add","params":{"name":"n","expression":"6","unit":""}},
+ {"command":"parameters.add","params":{"name":"hd","expression":"9 mm"}},
+ {"command":"sketch.create","params":{"plane":"XY","name":"Ring"}},
+ {"command":"sketch.circle.center","params":{"center":[0,0],"diameter":"od"}},
+ {"command":"sketch.circle.center","params":{"center":[0,0],"diameter":"bore"}},
+ {"command":"sketch.finish","params":{}},
+ {"command":"solid.extrude","params":{"distance":"t","name":"Flange"}},
+ {"command":"solid.cylinder","params":{"diameter":"hd","height":"t + 2","base":["bcd/2",0,-1],"operation":"cut","name":"BoltHole"}},
+ {"command":"solid.pattern.circular","params":{"features":["BoltHole"],"axis":"Z","count":"n","name":"Bolts"}}
+]}

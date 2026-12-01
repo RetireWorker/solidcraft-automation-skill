@@ -1,0 +1,17 @@
+*.sc
+*.sc.bak
+*.scdwg
+*.step
+*.stp
+*.stl
+*.3mf
+*.urdf
+*.pdf
+*.svg
+*.dxf
+*.json.bak
+__pycache__/
+*.pyc
+.DS_Store
+!examples/**/expected.json
+!examples/**/build.json

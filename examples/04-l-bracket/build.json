@@ -1,0 +1,11 @@
+{"commands":[
+ {"command":"parameters.add","params":{"name":"base_l","expression":"80 mm"}},
+ {"command":"parameters.add","params":{"name":"base_w","expression":"50 mm"}},
+ {"command":"parameters.add","params":{"name":"plate_t","expression":"8 mm"}},
+ {"command":"parameters.add","params":{"name":"web_h","expression":"68 mm"}},
+ {"command":"parameters.add","params":{"name":"hole_d","expression":"6.6 mm"}},
+ {"command":"solid.box","params":{"length":"base_l","width":"base_w","height":"plate_t","center":["0","0","plate_t/2"],"body_name":"Base"}},
+ {"command":"solid.box","params":{"length":"base_l","width":"plate_t","height":"web_h","center":["0","-base_w/2 + plate_t/2","web_h/2"],"operation":"join","body_name":"Web"}},
+ {"command":"solid.hole","params":{"position":["28","10","plate_t"],"diameter":"hole_d","name":"MountR"}},
+ {"command":"solid.hole","params":{"position":["-28","10","plate_t"],"diameter":"hole_d","name":"MountL"}}
+]}

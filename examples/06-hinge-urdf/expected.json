@@ -1,0 +1,50 @@
+{
+ "solidcraft": "0.53.0",
+ "tolerance": 0.001,
+ "bodies": [
+  {
+   "name": "Frame",
+   "volume_mm3": 48000.0,
+   "faces": 6
+  },
+  {
+   "name": "Lid",
+   "volume_mm3": 36000.0,
+   "faces": 6
+  }
+ ],
+ "joints": [
+  {
+   "name": "Hinge",
+   "type": "revolute",
+   "values": [
+    {
+     "name": "angle",
+     "value": 45.0,
+     "unit": "deg"
+    }
+   ]
+  }
+ ],
+ "files": [
+  {
+   "path": "hinge.urdf",
+   "min_bytes": 800,
+   "contains": [
+    "<robot",
+    "joint name=\"Hinge\"",
+    "type=\"revolute\"",
+    "hinge-Frame.stl",
+    "hinge-Lid.stl"
+   ]
+  },
+  {
+   "path": "hinge-Frame.stl",
+   "min_bytes": 1000
+  },
+  {
+   "path": "hinge-Lid.stl",
+   "min_bytes": 1000
+  }
+ ]
+}

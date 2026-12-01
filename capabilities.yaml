@@ -1,0 +1,139 @@
+# SolidCraft 自动化能力清单（唯一真源）
+#
+# levels:
+#   verified       本轮在 solidcraft-cli 0.53.0 上从零重建并通过断言（脚本/示例见 evidence）
+#   pilot          命令存在、文档完整，本轮未实跑；可以演示，交付前必须人工复核
+#   reference_only 只有文档/概念，未固化为脚本；不得作为无人值守交付
+#   not_implemented 命令注册表里标 .planned 或需要交互选择
+#
+# 每次升级 SolidCraft 后跑 scripts/verify.py，并把 verified 的结论连同版本号一起更新。
+
+baseline:
+  solidcraft: "0.53.0"
+  verified_on: "2026-12-01"
+  platform: "macOS arm64"
+  evidence: docs/evidence/verification.md
+
+operations:
+  - id: params.add_change
+    level: verified
+    commands: [parameters.add, parameters.change, set_parameter]
+    note: 表达式引用参数；改参数后必须 measure 复核
+
+  - id: sketch.rectangle_circle_point
+    level: verified
+    commands: [sketch.create, sketch.rectangle.center, sketch.circle.center, sketch.point,
+               sketch.dimension, sketch.draw.dimensioned, sketch.finish]
+    note: 矩形中心点+宽高即 dof 0；示例 01/02/03 均为 dof 0
+
+  - id: solid.extrude_join_cut
+    level: verified
+    commands: [solid.extrude, solid.box, solid.cylinder]
+    note: 切到空处也返回成功，必须看体积
+
+  - id: solid.fillet
+    level: verified
+    commands: [solid.fillet]
+    note: 本轮验证板件四角圆角；solid.chamfer 未实跑，按 pilot
+
+  - id: solid.shell_planar
+    level: verified
+    commands: [solid.shell]
+    note: 平面/圆柱/锥/球/环面体；放样/扫掠体被拒绝
+
+  - id: hole.simple_counterbore
+    level: verified
+    commands: [solid.hole]
+    note: type=simple 与 counterbore(cb_diameter/cb_depth) 已验证；countersink 与 head 库按 pilot
+
+  - id: pattern.rectangular_circular
+    level: verified
+    commands: [solid.pattern.rectangular, solid.pattern.circular]
+    note: 间距可写表达式；count 必须是整数 1..1000
+
+  - id: sheet.rule_flange_flat
+    level: verified
+    commands: [sheet.manage_rules, sheet.flange, sheet.flat_pattern,
+               sheet.export_dxf, sheet.export_bend_table]
+    note: 基面+四边 90° 折弯；体积 ≈ 展开面积 × 厚度（K 因子非 0.5 时偏差 <1%）
+
+  - id: assemble.components_joint
+    level: verified
+    commands: [component.from_bodies, component.move_bodies, occurrence.ground,
+               joint.create, joint.drive, joint.list, occurrence.properties]
+    note: 铰链 0..120°，驱动 45° 后 joint.list 读回 45°
+
+  - id: export.urdf
+    level: verified
+    commands: [file.export]
+    note: 导出 .urdf 同时写每个 link 的 STL；闭合环关节不会出现在 URDF（树结构）
+
+  - id: export.step_3mf
+    level: verified
+    commands: [file.export, body.print_face, body.print_faces]
+    note: STEP 回读体积/面数一致；3MF 用 lay_on_print_faces 摆正
+
+  - id: drawing.create_export_check
+    level: verified
+    commands: [drawing.create, drawing.open, drawing.inspect, drawing.dimension.from_model,
+               drawing.export, drawing.check, file.save]
+    note: 图纸存在 .sc 内；导出 pdf/svg（svg 需 sheet 名）；view id 随机，必须两段式
+
+  - id: snapshot.png
+    level: verified
+    commands: [snapshot]
+    note: solidcraft-cli snapshot --view iso --width/--height
+
+  - id: mcp.core_tools
+    level: verified
+    commands: [find_commands, call_command, batch, measure, inspect_design,
+               body_topology, skill_reference, pending]
+    note: 本轮经 app 内置 MCP 桥接的 headless 模式调用；bridged 模式需 app 打开
+
+  - id: hole.countersink_head_library
+    level: pilot
+    commands: [solid.hole]
+    note: countersink 需 cs_diameter+cs_angle；head=ISO 4762/7380-1/10642 未实跑
+
+  - id: hole.references_edges
+    level: pilot
+    commands: [solid.hole]
+    note: references 用两条直边定位孔心；本轮孔位用坐标，未验证跟随边
+
+  - id: sketch.on_face_and_offset
+    level: pilot
+    commands: [sketch.create]
+    note: 本轮只用 XY 与 XZ+offset；落在实体面、倾斜面未实跑
+
+  - id: sheet.segments_hem_fold
+    level: pilot
+    commands: [sheet.flange, sheet.hem, sheet.fold, sheet.path_flange]
+    note: segments/hem/fold/path_flange 文档完整，本轮未实跑
+
+  - id: mechanism.links_cams_motion
+    level: pilot
+    commands: [joint.motion_link, joint.gear, joint.rack_pinion, joint.screw, joint.cam,
+               motion.study, motion.play, motion.trace, motion.plot, joint.sweep]
+    note: 文档完整，本轮只验证单铰链开链
+
+  - id: drawing.dimensions_annotations
+    level: pilot
+    commands: [drawing.dimension.add, drawing.dimension.chain, drawing.balloon.add,
+               drawing.note.add, drawing.gdt, drawing.surface_texture]
+    note: from_model 已验证；手工标注需 view id，本轮只验证 from_model
+
+  - id: assembly.bom
+    level: pilot
+    commands: [assembly.bom, drawing.parts_list]
+    note: 未实跑
+
+  - id: plugin.system
+    level: reference_only
+    commands: [plugin.install, plugin.run]
+    note: 沙箱插件系统，与建模流程无关
+
+  - id: interactive_only_commands
+    level: not_implemented
+    commands: [drawing.dimension.suggest, drawing.dimension.chain, drawing.balloon.auto,
+               drawing.parts_list, drawing.view.standard.planned]
+    note: 无参数、依赖当前选择或标 .planned；不要写进无人值守脚本
